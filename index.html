@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>محاكي نيسان نافارا - قير عادي 6 نمر</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+  body {
+    margin: 0; padding: 10px; background: #0b0e14; color: #e2e8f0;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
+  }
+  .app {
+    width: 100%; max-width: 440px; background: #11151f; border: 1px solid #232a3b;
+    border-radius: 22px; padding: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #171c28; border: 1px solid #252d40; border-radius: 12px; padding: 8px 12px; font-size: 13px;
+  }
+  .badge { background: #1f2937; padding: 3px 8px; border-radius: 8px; font-weight: bold; color: #60a5fa; }
+  .msg {
+    text-align: center; font-size: 12px; color: #fbbf24; min-height: 18px;
+    background: rgba(251,191,36,0.08); border-radius: 8px; padding: 3px 6px;
+  }
+
+  /* Navara Cluster Container */
+  .cluster-wrap {
+    background: linear-gradient(180deg, #4b2b2b 0%, #311a1a 100%);
+    padding: 8px; border-radius: 18px; border: 2px solid #222;
+    box-shadow: inset 0 6px 14px rgba(0,0,0,0.7);
+  }
+  svg#cluster { width: 100%; height: auto; display: block; border-radius: 12px; background: #1a1c20; }
+
+  /* Middle Section: Ignition + 6-Speed Shifter */
+  .mid-row { display: grid; grid-template-columns: 115px 1fr; gap: 10px; }
+  .panel {
+    background: #151924; border: 1px solid #232a3d; border-radius: 16px; padding: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  }
+
+  /* Ignition */
+  .ign-ring {
+    width: 88px; height: 88px; border-radius: 50%; background: #0e1118;
+    border: 2px solid #2c354b; position: relative; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: inset 0 0 12px rgba(0,0,0,0.9);
+  }
+  .ign-ring.on { border-color: #22c55e; box-shadow: 0 0 14px rgba(34,197,94,0.25), inset 0 0 12px rgba(0,0,0,0.9); }
+  .ign-key {
+    width: 10px; height: 42px; background: linear-gradient(#94a3b8, #475569); border-radius: 5px;
+    transform-origin: center center; transition: transform 0.15s ease;
+  }
+  .ign-labels { font-size: 9px; color: #94a3b8; display: flex; justify-content: space-between; width: 100%; margin-top: 4px; }
+  .ign-btn {
+    margin-top: 6px; width: 100%; padding: 6px; border: 1px solid #2f3a52; border-radius: 8px;
+    background: #1c2333; color: #fff; font-size: 11px; font-weight: bold; cursor: pointer;
+  }
+  .ign-btn:active { background: #22c55e; color: #000; }
+
+  /* Shifter */
+  .shifter-header {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: #94a3b8; margin-bottom: 6px; letter-spacing: 1px;
+  }
+  .gear-display { font-size: 20px; font-weight: 900; color: #38bdf8; }
+  .gear-grid {
+    width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; direction: ltr;
+  }
+  .gbtn {
+    height: 40px; border-radius: 9px; border: 1px solid #2d364d; background: #1a202e;
+    color: #cbd5e1; font-size: 16px; font-weight: bold; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gbtn.active { background: #0284c7; border-color: #38bdf8; color: #fff; box-shadow: 0 0 12px rgba(56,189,248,0.4); }
+  .gbtn.rev { color: #f87171; border-color: #5c2a2a; }
+  .gbtn.rev.active { background: #dc2626; border-color: #fca5a5; color: #fff; }
+  .gbtn.neu { grid-row: span 2; height: 100%; }
+  .shift-pm { width: 100%; display: flex; gap: 6px; margin-top: 6px; direction: ltr; }
+  .shift-pm button {
+    flex: 1; padding: 6px; border-radius: 8px; border: 1px solid #2d364d;
+    background: #1a202e; color: #e2e8f0; font-size: 15px; font-weight: bold; cursor: pointer;
+  }
+
+  /* Bottom Section: Wheel + 3 Pedals */
+  .bot-row { display: grid; grid-template-columns: 115px 1fr; gap: 10px; }
+  .wheel-box {
+    width: 86px; height: 86px; border-radius: 50%; border: 6px solid #2e3748;
+    position: relative; display: flex; align-items: center; justify-content: center;
+    cursor: grab; background: #11151f;
+  }
+  .wheel-spoke-h { position: absolute; width: 100%; height: 6px; background: #2e3748; }
+  .wheel-spoke-v { position: absolute; width: 6px; height: 50%; background: #2e3748; bottom: 0; }
+  .wheel-marker { position: absolute; top: -6px; width: 8px; height: 10px; background: #3b82f6; border-radius: 2px; }
+  .horn-btn {
+    width: 100%; padding: 8px; border-radius: 10px; border: 1px solid #2d364d;
+    background: #1a202e; color: #e2e8f0; font-size: 12px; font-weight: bold; cursor: pointer;
+  }
+  .horn-btn:active { background: #f59e0b; color: #000; }
+
+  .pedals {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; height: 185px; direction: ltr;
+  }
+  .pedal-col {
+    background: #0e1118; border: 1px solid #262e42; border-radius: 12px;
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+    justify-content: space-between; align-items: center; padding: 6px 0; cursor: pointer;
+  }
+  .pedal-label { font-size: 10px; font-weight: bold; color: #94a3b8; z-index: 2; letter-spacing: 0.5px; }
+  .pedal-pct { font-size: 12px; font-weight: bold; color: #fff; z-index: 2; }
+  .pedal-fill {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 0%;
+    transition: height 0.04s linear; z-index: 1; opacity: 0.85;
+  }
+  #p-clutch .pedal-fill { background: linear-gradient(0deg, #1d4ed8, #3b82f6); }
+  #p-brake .pedal-fill { background: linear-gradient(0deg, #b91c1c, #ef4444); }
+  #p-accel .pedal-fill { background: linear-gradient(0deg, #15803d, #22c55e); }
+
+  /* Status Bar */
+  .statusbar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #151924; border: 1px solid #232a3d; border-radius: 12px; padding: 6px 10px; font-size: 11px;
+  }
+  .lights { display: flex; gap: 6px; }
+  .lamp {
+    padding: 2px 6px; border-radius: 6px; background: #1e2433; color: #475569; font-weight: bold; font-size: 10px;
+  }
+  .lamp.on-amber { color: #fbbf24; background: rgba(251,191,36,0.15); }
+  .lamp.on-green { color: #4ade80; background: rgba(74,222,128,0.15); }
+  .lamp.on-red { color: #f87171; background: rgba(248,113,113,0.15); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <span class="badge">نيسان نافارا • 6 نمر</span>
+    <span id="engine-state" style="color:#f87171;font-weight:bold;">المكينة: طافية</span>
+  </div>
+
+  <div class="msg" id="toast">ادعس كلتش كامل ثم لف السويتش إلى START للتشغيل</div>
+
+  <!-- Navara Gauge Cluster (SVG matching second photo) -->
+  <div class="cluster-wrap">
+    <svg id="cluster" viewBox="0 0 600 230">
+      <defs>
+        <radialGradient id="dialBg" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#262930"/>
+          <stop offset="100%" stop-color="#14161a"/>
+        </radialGradient>
+      </defs>
+      <!-- Cluster outer frame -->
+      <rect x="0" y="0" width="600" height="230" rx="14" fill="#17191d"/>
+
+      <!-- Left side indicator holes + light icon -->
+      <circle cx="38" cy="48" r="10" fill="#23262c"/>
+      <circle cx="62" cy="48" r="10" fill="#23262c"/>
+      <circle cx="38" cy="74" r="10" fill="#23262c"/>
+      <circle cx="62" cy="74" r="10" fill="#23262c"/>
+      <circle cx="38" cy="100" r="10" fill="#23262c"/>
+      <text id="light-ind" x="38" y="104" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="bold" opacity="0.2">D</text>
+
+      <!-- Right side indicator holes -->
+      <circle cx="538" cy="48" r="10" fill="#23262c"/>
+      <circle cx="562" cy="48" r="10" fill="#23262c"/>
+      <circle cx="538" cy="74" r="10" fill="#23262c"/>
+      <circle cx="562" cy="74" r="10" fill="#23262c"/>
+      <circle cx="562" cy="100" r="10" fill="#23262c"/>
+
+      <!-- Temp Gauge (Left) -->
+      <circle cx="95" cy="168" r="46" fill="url(#dialBg)" stroke="#333842" stroke-width="2"/>
+      <path d="M 65 190 A 38 38 0 0 1 125 148" fill="none" stroke="#e2e8f0" stroke-width="2.5"/>
+      <path d="M 118 142 A 38 38 0 0 1 128 156" fill="none" stroke="#ef4444" stroke-width="4"/>
+      <text x="95" y="198" text-anchor="middle" fill="#94a3b8" font-size="10">C   H</text>
+      <text x="80" y="160" text-anchor="middle" fill="#cbd5e1" font-size="10">🌡</text>
+      <g id="needle-temp" transform="rotate(-110 95 168)">
+        <line x1="95" y1="168" x2="95" y2="132" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <circle cx="95" cy="168" r="8" fill="#1e2229" stroke="#3f4552"/>
+
+      <!-- Fuel Gauge (Right) -->
+      <circle cx="505" cy="168" r="46" fill="url(#dialBg)" stroke="#333842" stroke-width="2"/>
+      <path d="M 475 148 A 38 38 0 0 1 535 190" fill="none" stroke="#e2e8f0" stroke-width="2.5"/>
+      <text x="505" y="155" text-anchor="middle" fill="#fbbf24" font-size="10">⛽</text>
+      <text x="505" y="198" text-anchor="middle" fill="#94a3b8" font-size="10">E   F</text>
+      <g id="needle-fuel" transform="rotate(35 505 168)">
+        <line x1="505" y1="168" x2="505" y2="132" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <circle cx="505" cy="168" r="8" fill="#1e2229" stroke="#3f4552"/>
+
+      <!-- RPM Gauge (Center Left) -->
+      <circle cx="215" cy="115" r="88" fill="url(#dialBg)" stroke="#3a3f4b" stroke-width="3"/>
+      <text x="215" y="88" text-anchor="middle" fill="#cbd5e1" font-size="11">x1000r/min</text>
+      <!-- Orange LCD under RPM -->
+      <rect x="166" y="146" width="98" height="34" rx="4" fill="#d99330" stroke="#7c4a0d" stroke-width="1.5"/>
+      <text id="lcd-gear" x="215" y="170" text-anchor="middle" fill="#1c1205" font-size="22" font-weight="900" font-family="monospace">N</text>
+      <g id="rpm-ticks"></g>
+      <g id="needle-rpm" transform="rotate(-125 215 115)">
+        <line x1="215" y1="115" x2="215" y2="42" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+      <circle cx="215" cy="115" r="14" fill="#1e2229" stroke="#475061" stroke-width="2"/>
+
+      <!-- Speedometer Gauge (Center Right) -->
+      <circle cx="385" cy="115" r="88" fill="url(#dialBg)" stroke="#3a3f4b" stroke-width="3"/>
+      <text x="385" y="88" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="bold">km/h</text>
+      <!-- Orange Odometer LCD under Speed -->
+      <rect x="336" y="146" width="98" height="34" rx="4" fill="#d99330" stroke="#7c4a0d" stroke-width="1.5"/>
+      <text id="lcd-odo" x="428" y="160" text-anchor="end" fill="#1c1205" font-size="13" font-weight="bold" font-family="monospace">321433</text>
+      <text id="lcd-trip" x="428" y="175" text-anchor="end" fill="#1c1205" font-size="12" font-family="monospace">A 217.6</text>
+      <g id="speed-ticks"></g>
+      <g id="needle-speed" transform="rotate(-125 385 115)">
+        <line x1="385" y1="115" x2="385" y2="42" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+      <circle cx="385" cy="115" r="14" fill="#1e2229" stroke="#475061" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <!-- Middle Row: Ignition + 6-Speed Shifter -->
+  <div class="mid-row">
+    <div class="panel">
+      <div class="ign-labels"><span>LOCK</span><span>ACC</span><span>ON</span><span>ST</span></div>
+      <div class="ign-ring" id="ign-ring">
+        <div class="ign-key" id="ign-key"></div>
+      </div>
+      <div id="ign-status" style="font-size:11px;font-weight:bold;color:#94a3b8;margin-top:4px;">OFF</div>
+      <button class="ign-btn" id="btn-start">START تشغيل</button>
+    </div>
+
+    <div class="panel" style="align-items:stretch;">
+      <div class="shifter-header">
+        <span>6-SPEED MANUAL</span>
+        <span class="gear-display" id="gear-disp">N</span>
+      </div>
+      <div class="gear-grid">
+        <button class="gbtn" data-g="1">1</button>
+        <button class="gbtn" data-g="3">3</button>
+        <button class="gbtn" data-g="5">5</button>
+        <button class="gbtn neu active" data-g="0">N</button>
+
+        <button class="gbtn" data-g="2">2</button>
+        <button class="gbtn" data-g="4">4</button>
+        <button class="gbtn" data-g="6">6</button>
+      </div>
+      <div class="shift-pm">
+        <button class="gbtn rev" data-g="-1" style="height:34px;flex:1.2;">R ريوس</button>
+        <button id="shift-down">−</button>
+        <button id="shift-up">+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row: Steering Wheel + 3 Pedals -->
+  <div class="bot-row">
+    <div class="panel">
+      <div class="wheel-box" id="wheel">
+        <div class="wheel-marker"></div>
+        <div class="wheel-spoke-h"></div>
+        <div class="wheel-spoke-v"></div>
+      </div>
+      <div id="wheel-deg" style="font-size:12px;font-weight:bold;color:#cbd5e1;">0°</div>
+      <button class="horn-btn" id="horn-btn">HORN بوري</button>
+    </div>
+
+    <div class="panel" style="padding:8px;">
+      <div class="pedals">
+        <div class="pedal-col" id="p-clutch">
+          <span class="pedal-label">CLUTCH</span>
+          <div class="pedal-fill" id="f-clutch"></div>
+          <span class="pedal-pct" id="t-clutch">0%</span>
+        </div>
+        <div class="pedal-col" id="p-brake">
+          <span class="pedal-label">BRAKE</span>
+          <div class="pedal-fill" id="f-brake"></div>
+          <span class="pedal-pct" id="t-brake">0%</span>
+        </div>
+        <div class="pedal-col" id="p-accel">
+          <span class="pedal-label">ACCEL</span>
+          <div class="pedal-fill" id="f-accel"></div>
+          <span class="pedal-pct" id="t-accel">0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Status Bar -->
+  <div class="statusbar">
+    <div class="lights">
+      <span class="lamp" id="l-ign">ON</span>
+      <span class="lamp" id="l-clutch">CLUTCH</span>
+      <span class="lamp on-amber" id="l-abs">ABS</span>
+      <span class="lamp on-amber" id="l-tcs">TCS</span>
+    </div>
+    <div style="font-weight:bold;color:#38bdf8;"><span id="sb-gear">N</span> &nbsp; <span id="sb-speed">0</span> km/h</div>
+  </div>
+</div>
+
+<script>
+// Draw SVG ticks for Navara RPM (0-8) & Speed (0-220)
+(function drawTicks(){
+  const rpmG = document.getElementById('rpm-ticks');
+  for (let i = 0; i <= 8; i++) {
+    const deg = -125 + (i / 8) * 250;
+    const rad = (deg - 90) * Math.PI / 180;
+    const x1 = 215 + Math.cos(rad) * 76, y1 = 115 + Math.sin(rad) * 76;
+    const x2 = 215 + Math.cos(rad) * 66, y2 = 115 + Math.sin(rad) * 66;
+    const tx = 215 + Math.cos(rad) * 54, ty = 115 + Math.sin(rad) * 54 + 5;
+    const color = i >= 6.5 ? '#ef4444' : '#f1f5f9';
+    rpmG.innerHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="3"/>`;
+    rpmG.innerHTML += `<text x="${tx}" y="${ty}" text-anchor="middle" fill="${color}" font-size="14" font-weight="bold">${i}</text>`;
+  }
+  const spdG = document.getElementById('speed-ticks');
+  for (let s = 0; s <= 220; s += 20) {
+    const deg = -125 + (s / 220) * 250;
+    const rad = (deg - 90) * Math.PI / 180;
+    const x1 = 385 + Math.cos(rad) * 76, y1 = 115 + Math.sin(rad) * 76;
+    const x2 = 385 + Math.cos(rad) * 66, y2 = 115 + Math.sin(rad) * 66;
+    const tx = 385 + Math.cos(rad) * 52, ty = 115 + Math.sin(rad) * 52 + 4;
+    spdG.innerHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f1f5f9" stroke-width="2.5"/>`;
+    spdG.innerHTML += `<text x="${tx}" y="${ty}" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="bold">${s}</text>`;
+  }
+})();
+
+// Game State
+const state = {
+  ign: 0, // 0=LOCK, 1=ACC, 2=ON
+  running: false,
+  gear: 0, // -1=R, 0=N, 1..6
+  clutch: 0, brake: 0, accel: 0, // 0..1
+  rpm: 0, speed: 0, temp: 0.1, trip: 217.6, odo: 321433
+};
+
+const ratios = { '-1': 3.6, '1': 3.8, '2': 2.2, '3': 1.45, '4': 1.0, '5': 0.82, '6': 0.68 };
+const toastEl = document.getElementById('toast');
+function toast(msg, color='#fbbf24') {
+  toastEl.textContent = msg;
+  toastEl.style.color = color;
+}
+
+// Simple Web Audio Engine & Horn
+let audioCtx, engOsc, engGain;
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  engOsc = audioCtx.createOscillator();
+  engOsc.type = 'sawtooth';
+  engGain = audioCtx.createGain();
+  engGain.gain.value = 0;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 260;
+  engOsc.connect(filter);
+  filter.connect(engGain);
+  engGain.connect(audioCtx.destination);
+  engOsc.start();
+}
+
+// Horn
+const hornBtn = document.getElementById('horn-btn');
+let hornOsc;
+function startHorn() {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  hornOsc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  hornOsc.type = 'square';
+  hornOsc.frequency.value = 390;
+  g.gain.value = 0.08;
+  hornOsc.connect(g); g.connect(audioCtx.destination);
+  hornOsc.start();
+  hornOsc._g = g;
+}
+function stopHorn() { if (hornOsc) { hornOsc.stop(); hornOsc = null; } }
+hornBtn.addEventListener('pointerdown', startHorn);
+window.addEventListener('pointerup', stopHorn);
+
+// Ignition controls
+const ignRing = document.getElementById('ign-ring');
+const ignKey = document.getElementById('ign-key');
+const ignStatus = document.getElementById('ign-status');
+const ignNames = ['LOCK', 'ACC', 'ON'];
+ignRing.addEventListener('click', () => {
+  state.ign = (state.ign + 1) % 3;
+  if (state.ign < 2) state.running = false;
+  updateIgnUI();
+});
+function updateIgnUI() {
+  ignKey.style.transform = `rotate(${state.ign * 40 - 40}deg)`;
+  ignStatus.textContent = ignNames[state.ign];
+  ignRing.classList.toggle('on', state.ign === 2);
+  document.getElementById('l-ign').classList.toggle('on-green', state.ign === 2);
+  document.getElementById('light-ind').setAttribute('opacity', state.ign === 2 ? '1' : '0.2');
+}
+
+document.getElementById('btn-start').addEventListener('click', () => {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (state.ign < 2) {
+    state.ign = 2; updateIgnUI();
+  }
+  if (state.clutch < 0.90) {
+    toast('لازم تدعس كلتش كامل (فوق 90%) عشان تشتغل السيارة!', '#f87171');
+    return;
+  }
+  if (!state.running) {
+    state.running = true;
+    state.rpm = 1200;
+    toast('اشتغلت النافارا ✅', '#4ade80');
+  }
+});
+
+// Gear Shifting (Requires FULL Clutch >= 90%)
+function setGear(target) {
+  if (target === state.gear) return;
+  if (state.clutch < 0.90) {
+    toast('ما تقدر تعشّق! ادعس الكلتش كامل أول (90%+)', '#f87171');
+    return;
+  }
+  state.gear = target;
+  document.querySelectorAll('.gbtn').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.g) === target);
+  });
+  const label = target === 0 ? 'N' : (target === -1 ? 'R' : String(target));
+  document.getElementById('gear-disp').textContent = label;
+  document.getElementById('lcd-gear').textContent = label;
+  document.getElementById('sb-gear').textContent = label;
+  toast(target === 0 ? 'القير فاضي (N)' : (target === -1 ? 'عشّقت ريوس (R)' : `عشّقت نمرة ${target}`), '#38bdf8');
+}
+document.querySelectorAll('.gbtn').forEach(btn => {
+  btn.addEventListener('click', () => setGear(Number(btn.dataset.g)));
+});
+document.getElementById('shift-up').addEventListener('click', () => {
+  if (state.gear < 6) setGear(state.gear + 1);
+});
+document.getElementById('shift-down').addEventListener('click', () => {
+  if (state.gear > -1) setGear(state.gear - 1);
+});
+
+// Pedal Touch/Drag Sliders
+function bindPedal(id, key, fillId, textId) {
+  const el = document.getElementById(id);
+  let active = false;
+  function update(e) {
+    const rect = el.getBoundingClientRect();
+    const y = e.clientY ?? (e.touches && e.touches[0].clientY);
+    let val = (rect.bottom - y) / rect.height;
+    val = Math.max(0, Math.min(1, val));
+    state[key] = val;
+    document.getElementById(fillId).style.height = `${Math.round(val * 100)}%`;
+    document.getElementById(textId).textContent = `${Math.round(val * 100)}%`;
+  }
+  el.addEventListener('pointerdown', e => { active = true; el.setPointerCapture(e.pointerId); update(e); });
+  el.addEventListener('pointermove', e => { if (active) update(e); });
+  el.addEventListener('pointerup', () => {
+    active = false;
+    state[key] = 0;
+    document.getElementById(fillId).style.height = '0%';
+    document.getElementById(textId).textContent = '0%';
+  });
+  el.addEventListener('pointercancel', () => { active = false; state[key] = 0; });
+}
+bindPedal('p-clutch', 'clutch', 'f-clutch', 't-clutch');
+bindPedal('p-brake', 'brake', 'f-brake', 't-brake');
+bindPedal('p-accel', 'accel', 'f-accel', 't-accel');
+
+// Steering Wheel Drag
+const wheel = document.getElementById('wheel');
+let wheelAngle = 0, wheelActive = false, startX = 0;
+wheel.addEventListener('pointerdown', e => { wheelActive = true; startX = e.clientX; wheel.setPointerCapture(e.pointerId); });
+wheel.addEventListener('pointermove', e => {
+  if (!wheelActive) return;
+  wheelAngle = Math.max(-180, Math.min(180, (e.clientX - startX) * 1.5));
+  wheel.style.transform = `rotate(${wheelAngle}deg)`;
+  document.getElementById('wheel-deg').textContent = `${Math.round(wheelAngle)}°`;
+});
+wheel.addEventListener('pointerup', () => {
+  wheelActive = false; wheelAngle = 0;
+  wheel.style.transform = 'rotate(0deg)';
+  document.getElementById('wheel-deg').textContent = '0°';
+});
+
+// Physics Loop
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  document.getElementById('l-clutch').classList.toggle('on-amber', state.clutch >= 0.90);
+
+  if (state.running) {
+    const engaged = state.clutch < 0.7 && state.gear !== 0;
+    if (engaged) {
+      const ratio = ratios[String(state.gear)];
+      const maxSpd = 210 / ratio;
+      const driveForce = (state.accel * 55 * (1 - state.clutch)) - (state.brake * 85) - (state.speed * 0.14);
+      state.speed = Math.max(0, Math.min(220, state.speed + driveForce * dt * (ratio / 1.5)));
+      const targetRpm = Math.max(600, (state.speed / maxSpd) * 6500);
+      state.rpm += (targetRpm - state.rpm) * 0.18;
+
+      // Stall check if clutch released in gear at very low RPM without gas
+      if (state.clutch < 0.25 && state.speed < 6 && state.accel < 0.08) {
+        state.running = false;
+        state.rpm = 0;
+        toast('طفت السيارة! لازم تدعس كلتش أو بنزين إذا عشّقت.', '#f87171');
+      }
+    } else {
+      // Free revving
+      const targetRpm = 800 + state.accel * 6200;
+      state.rpm += (targetRpm - state.rpm) * (state.accel > 0 ? 0.14 : 0.09);
+      const decel = state.brake * 85 + 3.5;
+      state.speed = Math.max(0, state.speed - decel * dt);
+    }
+    state.temp = Math.min(0.55, state.temp + dt * 0.008);
+    if (state.speed > 0.5) {
+      const dist = (state.speed / 3600) * dt;
+      state.trip += dist;
+      state.odo += dist;
+      document.getElementById('lcd-trip').textContent = 'A ' + state.trip.toFixed(1);
+      document.getElementById('lcd-odo').textContent = Math.floor(state.odo);
+    }
+  } else {
+    state.rpm += (0 - state.rpm) * 0.15;
+    state.speed = Math.max(0, state.speed - (state.brake * 80 + 5) * dt);
+  }
+
+  // Audio update
+  if (engOsc && engGain) {
+    if (state.running) {
+      engOsc.frequency.value = 42 + (state.rpm / 8000) * 185;
+      engGain.gain.value = 0.03 + state.accel * 0.05;
+    } else {
+      engGain.gain.value = 0;
+    }
+  }
+
+  // Needles & Labels
+  const rpmDeg = -125 + Math.min(8000, state.rpm) / 8000 * 250;
+  const spdDeg = -125 + Math.min(220, state.speed) / 220 * 250;
+  const tmpDeg = -110 + state.temp * 140;
+  document.getElementById('needle-rpm').setAttribute('transform', `rotate(${rpmDeg} 215 115)`);
+  document.getElementById('needle-speed').setAttribute('transform', `rotate(${spdDeg} 385 115)`);
+  document.getElementById('needle-temp').setAttribute('transform', `rotate(${tmpDeg} 95 168)`);
+  document.getElementById('sb-speed').textContent = Math.round(state.speed);
+
+  const es = document.getElementById('engine-state');
+  es.textContent = state.running ? 'المكينة: شغالة' : 'المكينة: طافية';
+  es.style.color = state.running ? '#4ade80' : '#f87171';
+
+  requestAnimationFrame(loop);
+}
+updateIgnUI();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
